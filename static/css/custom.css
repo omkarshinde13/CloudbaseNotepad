@@ -1,0 +1,68 @@
+/* Custom styles to adjust note card size and layout */
+
+/* Make note cards larger */
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); /* Increase minimum width */
+    gap: 20px; /* Slightly larger gap between cards */
+}
+
+.note-card {
+    padding: 20px; /* Increase padding */
+    min-height: 250px; /* Set minimum height */
+    max-height: 400px; /* Set maximum height */
+    overflow: auto; /* Add scrolling for overflow content */
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.note-card:hover {
+    border-color: #5446f3;
+    box-shadow: 0 5px 15px rgba(84, 70, 243, 0.2);
+}
+
+/* Improve note content display */
+.note-content {
+    font-size: 16px; /* Larger font size */
+    line-height: 1.5; /* Better line spacing */
+    overflow: auto; /* Add scrolling for overflow content */
+    max-height: 250px; /* Maximum height before scrolling */
+}
+
+/* More indicator styling */
+.more-indicator {
+    color: #5446f3;
+    font-weight: bold;
+    display: inline-block;
+    margin-left: 5px;
+}
+
+/* Styling for note titles */
+.note-title {
+    font-size: 1.5rem; /* Larger title */
+    margin-bottom: 15px; /* More space below title */
+}
+
+/* Better styling for buttons */
+.btn-create {
+    background-color: #5446f3;
+    font-size: 1rem;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+}
+
+.btn-create:hover {
+    background-color: #4338cc;
+    transform: translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .notes-grid {
+        grid-template-columns: 1fr; /* One column on small screens */
+    }
+    
+    .note-card {
+        min-height: 200px; /* Smaller minimum height on mobile */
+    }
+} 

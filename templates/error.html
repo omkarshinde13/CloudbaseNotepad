@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    {% if hide_header != True %}
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1>Cloudbase Notepad</h1>
+        </div>
+        <div class="header-right">
+            {% if current_user.is_authenticated %}
+            <div class="user-menu">
+                <!-- <span class="username">{{ current_user.username }}</span> -->
+                <a href="{{ url_for('logout') }}" class="logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            {% else %}
+            <div class="user-menu">
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+    {% endif %}
+    
+    <div class="dashboard-content">
+        <div class="error-container">
+            <div class="error-icon">
+                <i class="fas {% if icon %}{{ icon }}{% else %}fa-exclamation-circle{% endif %}"></i>
+            </div>
+            <h2 class="error-title">{% if title %}{{ title }}{% else %}Error{% endif %}</h2>
+            <p class="error-message">{% if message %}{{ message }}{% else %}An unexpected error occurred. Please try again later.{% endif %}</p>
+            <div class="error-actions">
+                {% if action_url and action_text %}
+                <a href="{{ action_url }}" class="btn btn-primary">{{ action_text }}</a>
+                {% endif %}
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Go to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

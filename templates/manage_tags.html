@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-menu">
+                <span class="username">{{ current_user.username }}</span>
+                <a href="{{ url_for('profile') }}" class="profile-button">
+                    <i class="fas fa-user-circle"></i> Profile
+                </a>
+                <a href="{{ url_for('logout') }}" class="logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <div class="dashboard-content">
+        <div class="tags-container">
+            <div class="tags-header">
+                <h1>Manage Tags</h1>
+                <p>Create and organize tags for your notes</p>
+            </div>
+            
+            <div class="tags-grid">
+                <div class="tag-form-container">
+                    <h2>Create New Tag</h2>
+                    <form method="POST" action="{{ url_for('manage_tags') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="form-group">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-input") }}
+                            {% if form.name.errors %}
+                                {% for error in form.name.errors %}
+                                    <span class="error-message">{{ error }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form.color.label(class="form-label") }}
+                            <div class="color-picker-container">
+                                {{ form.color(class="form-input color-input") }}
+                                <div class="color-preview" id="colorPreview"></div>
+                            </div>
+                            {% if form.color.errors %}
+                                {% for error in form.color.errors %}
+                                    <span class="error-message">{{ error }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-actions">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="tags-list-container">
+                    <h2>Your Tags</h2>
+                    {% if tags %}
+                        <ul class="tags-list">
+                            {% for tag in tags %}
+                                <li class="tag-item">
+                                    <div class="tag-info">
+                                        <div class="tag-color" style="background-color: {{ tag.color }};"></div>
+                                        <div class="tag-details">
+                                            <h3 class="tag-name">{{ tag.name }}</h3>
+                                            <span class="tag-count">{{ tag_stats.get(tag.id, 0) }} notes</span>
+                                        </div>
+                                    </div>
+                                    <form action="{{ url_for('delete_tag', tag_id=tag.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-icon btn-danger" onclick="return confirm('Are you sure you want to delete this tag? It will be removed from all notes.')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <h3>No tags yet</h3>
+                            <p>Create your first tag to start organizing your notes</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const colorInput = document.querySelector('.color-input');
+        const colorPreview = document.getElementById('colorPreview');
+        
+        // Update color preview on input change
+        function updateColorPreview() {
+            colorPreview.style.backgroundColor = colorInput.value;
+        }
+        
+        // Initialize color preview
+        updateColorPreview();
+        
+        // Add event listener for input changes
+        colorInput.addEventListener('input', updateColorPreview);
+    });
+</script>
+{% endblock %}

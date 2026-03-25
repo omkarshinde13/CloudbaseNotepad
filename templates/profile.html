@@ -1,0 +1,150 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Notes
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-menu">
+                <!-- <span class="username">{{ user.username }}</span> -->
+                <a href="{{ url_for('logout') }}" class="logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <div class="dashboard-content">
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="avatar-circle">
+                        <span class="avatar-initials">{{ user.username[0] | upper }}</span>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h1>{{ user.username }}</h1>
+                    <p class="profile-email">{{ user.email }}</p>
+                </div>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-sticky-note"></i>
+                    </div>
+                    <div class="stats-data">
+                        <h3>{{ user.note_count }}</h3>
+                        <p>Total Notes</p>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stats-data">
+                        <h3>{{ user.member_since }}</h3>
+                        <p>Member Since</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h2>Account Settings</h2>
+                <div class="profile-card">
+                    <div class="setting-row">
+                        <div class="setting-label">
+                            <h3>Theme</h3>
+                            <p>Choose your preferred theme</p>
+                        </div>
+                        <div class="setting-action">
+                            <div class="theme-switcher">
+                                <button id="light-theme-btn" class="theme-btn" onclick="window.themeUtils.setTheme('light')">
+                                    <i class="fas fa-sun"></i> Light
+                                </button>
+                                <button id="dark-theme-btn" class="theme-btn" onclick="window.themeUtils.setTheme('dark')">
+                                    <i class="fas fa-moon"></i> Dark
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-label">
+                            <h3>Email Notifications</h3>
+                            <p>Manage email notification preferences</p>
+                        </div>
+                        <div class="setting-action">
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h2>Privacy and Security</h2>
+                <div class="profile-card">
+                    <div class="setting-row">
+                        <div class="setting-label">
+                            <h3>Change Password</h3>
+                            <p>Update your password regularly for better security</p>
+                        </div>
+                        <div class="setting-action">
+                            <a href="{{ url_for('change_password') }}" class="btn btn-secondary">Change</a>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-label">
+                            <h3>Two-Factor Authentication</h3>
+                            <p>Add an extra layer of security to your account</p>
+                        </div>
+                        <div class="setting-action">
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize active theme button
+    document.addEventListener('DOMContentLoaded', () => {
+        const currentTheme = window.themeUtils.getCurrentTheme();
+        const lightBtn = document.getElementById('light-theme-btn');
+        const darkBtn = document.getElementById('dark-theme-btn');
+        
+        if (currentTheme === 'dark') {
+            darkBtn.classList.add('active');
+            lightBtn.classList.remove('active');
+        } else {
+            lightBtn.classList.add('active');
+            darkBtn.classList.remove('active');
+        }
+        
+        // Add click handlers
+        lightBtn.addEventListener('click', () => {
+            lightBtn.classList.add('active');
+            darkBtn.classList.remove('active');
+        });
+        
+        darkBtn.addEventListener('click', () => {
+            darkBtn.classList.add('active');
+            lightBtn.classList.remove('active');
+        });
+    });
+</script>
+{% endblock %}

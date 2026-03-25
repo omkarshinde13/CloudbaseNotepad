@@ -1,0 +1,657 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        <div class="header-center">
+            <h1><i class="fas fa-share-alt"></i> Shared with Me</h1>
+        </div>
+        <div class="header-right">
+            <div class="user-menu">
+                <a href="{{ url_for('dashboard') }}" class="dashboard-button">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('profile') }}" class="profile-button">
+                    <i class="fas fa-user-circle"></i> Profile
+                </a>
+                <a href="{{ url_for('logout') }}" class="logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <div class="dashboard-content">
+        <div class="shared-notes-container">
+            {% if notes %}
+                <div class="shared-notes-toolbar">
+                    <div class="toolbar-left">
+                        <div class="notes-count">
+                            <span class="count-number">{{ notes|length }}</span> notes shared with you
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="view-options">
+                            <button class="view-option grid-view active" title="Grid view">
+                                <i class="fas fa-th-large"></i>
+                            </button>
+                            <button class="view-option list-view" title="List view">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                        <div class="sort-options">
+                            <select class="sort-select" id="sort-select">
+                                <option value="updated_desc">Last updated (newest)</option>
+                                <option value="updated_asc">Last updated (oldest)</option>
+                                <option value="title_asc">Title (A-Z)</option>
+                                <option value="title_desc">Title (Z-A)</option>
+                                <option value="owner_asc">Shared by (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="notes-grid" id="notes-container">
+                    {% for note in notes %}
+                        <div class="note-card shared-note">
+                            <div class="note-card-inner">
+                                <div class="note-header">
+                                    <div class="note-title-row">
+                                        <h3 class="note-title">{{ note.title }}</h3>
+                                        <div class="shared-indicator" title="Shared with you">
+                                            <i class="fas fa-share-alt"></i>
+                                        </div>
+                                    </div>
+                                    <div class="note-owner">
+                                        <div class="owner-avatar">
+                                            <span>{{ note.owner.username[0] | upper }}</span>
+                                        </div>
+                                        <span class="owner-name">{{ note.owner.username }}</span>
+                                    </div>
+                                </div>
+                                <div class="note-content">
+                                    <p>{{ note.content|safe|striptags|truncate(150) }}</p>
+                                </div>
+                                <div class="note-footer">
+                                    <div class="note-metadata">
+                                        <span class="note-date" title="Last updated on {{ note.updated_at.strftime('%b %d, %Y at %H:%M') if note.updated_at else 'N/A' }}">
+                                            <i class="fas fa-clock"></i> 
+                                            {% if note.updated_at %}
+                                                {% if (now - note.updated_at).days < 1 %}
+                                                    Updated today at {{ note.updated_at.strftime('%H:%M') }}
+                                                {% elif (now - note.updated_at).days < 7 %}
+                                                    Updated {{ note.updated_at.strftime('%A') }}
+                                                {% else %}
+                                                    Updated {{ note.updated_at.strftime('%b %d, %Y') }}
+                                                {% endif %}
+                                            {% else %}
+                                                No update date
+                                            {% endif %}
+                                        </span>
+                                        {% if note.get_word_count() > 0 %}
+                                        <span class="word-count">
+                                            <i class="fas fa-file-alt"></i> {{ note.get_word_count() }} words
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="note-actions">
+                                        <a href="{{ url_for('view_note', note_id=note.id) }}" class="note-action view" title="View note">
+                                            <i class="fas fa-eye"></i>
+                                            <span class="action-label">View</span>
+                                        </a>
+                                        <a href="{{ url_for('export_note', note_id=note.id) }}" class="note-action export" title="Export note">
+                                            <i class="fas fa-download"></i>
+                                            <span class="action-label">Export</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-content">
+                        <div class="empty-icon">
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                        <h2>No shared notes yet</h2>
+                        <p>When someone shares a note with you, it will appear here</p>
+                        <div class="empty-actions">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                                <i class="fas fa-home"></i> Go to Dashboard
+                            </a>
+                        </div>
+                        <div class="empty-help">
+                            <h3>How sharing works:</h3>
+                            <div class="help-steps">
+                                <div class="help-step">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <h4>Note owners can share with you</h4>
+                                        <p>Other users can share their notes by entering your username</p>
+                                    </div>
+                                </div>
+                                <div class="help-step">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <h4>View and export shared notes</h4>
+                                        <p>You'll be able to view and export notes shared with you</p>
+                                    </div>
+                                </div>
+                                <div class="help-step">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <h4>Access anytime</h4>
+                                        <p>Shared notes will remain accessible until the owner revokes access</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View toggle functionality
+    const gridViewBtn = document.querySelector('.grid-view');
+    const listViewBtn = document.querySelector('.list-view');
+    const notesContainer = document.getElementById('notes-container');
+    
+    if (gridViewBtn && listViewBtn && notesContainer) {
+        gridViewBtn.addEventListener('click', function() {
+            notesContainer.classList.remove('list-layout');
+            notesContainer.classList.add('grid-layout');
+            gridViewBtn.classList.add('active');
+            listViewBtn.classList.remove('active');
+            localStorage.setItem('sharedNotesView', 'grid');
+        });
+        
+        listViewBtn.addEventListener('click', function() {
+            notesContainer.classList.remove('grid-layout');
+            notesContainer.classList.add('list-layout');
+            listViewBtn.classList.add('active');
+            gridViewBtn.classList.remove('active');
+            localStorage.setItem('sharedNotesView', 'list');
+        });
+        
+        // Load saved view preference
+        const savedView = localStorage.getItem('sharedNotesView');
+        if (savedView === 'list') {
+            listViewBtn.click();
+        } else {
+            gridViewBtn.click();
+        }
+    }
+    
+    // Sorting functionality
+    const sortSelect = document.getElementById('sort-select');
+    if (sortSelect && notesContainer) {
+        sortSelect.addEventListener('change', function() {
+            const noteCards = Array.from(notesContainer.querySelectorAll('.note-card'));
+            const sortValue = this.value;
+            
+            noteCards.sort((a, b) => {
+                if (sortValue === 'updated_desc' || sortValue === 'updated_asc') {
+                    const dateA = a.querySelector('.note-date').getAttribute('title');
+                    const dateB = b.querySelector('.note-date').getAttribute('title');
+                    const comparison = dateA.localeCompare(dateB);
+                    return sortValue === 'updated_asc' ? comparison : -comparison;
+                }
+                else if (sortValue === 'title_asc' || sortValue === 'title_desc') {
+                    const titleA = a.querySelector('.note-title').innerText;
+                    const titleB = b.querySelector('.note-title').innerText;
+                    const comparison = titleA.localeCompare(titleB);
+                    return sortValue === 'title_asc' ? comparison : -comparison;
+                }
+                else if (sortValue === 'owner_asc') {
+                    const ownerA = a.querySelector('.owner-name').innerText;
+                    const ownerB = b.querySelector('.owner-name').innerText;
+                    return ownerA.localeCompare(ownerB);
+                }
+                return 0;
+            });
+            
+            // Re-append sorted notes
+            noteCards.forEach(card => {
+                notesContainer.appendChild(card);
+            });
+        });
+    }
+});
+</script>
+
+<style>
+/* Shared Notes Styles */
+.header-center {
+    flex: 1;
+    text-align: center;
+}
+
+.header-center h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--theme-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-center h1 i {
+    margin-right: 0.5rem;
+    color: var(--primary-color);
+}
+
+.shared-notes-container {
+    width: 100%;
+    padding: 1rem;
+}
+
+.shared-notes-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--theme-bg);
+    border-radius: 8px;
+    box-shadow: var(--theme-shadow);
+}
+
+.notes-count {
+    font-size: 0.9rem;
+    color: var(--theme-text-light);
+}
+
+.count-number {
+    font-weight: bold;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.view-options {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.view-option {
+    background: none;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--theme-text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.view-option:hover {
+    background-color: var(--theme-bg-light);
+    color: var(--theme-text);
+}
+
+.view-option.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.sort-select {
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--theme-border);
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+/* Notes grid styles */
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.notes-grid.list-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.note-card {
+    background-color: var(--theme-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: var(--theme-shadow);
+    position: relative;
+    border: 1px solid var(--theme-border);
+}
+
+.note-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.notes-grid.list-layout .note-card {
+    display: flex;
+    height: auto;
+    min-height: 0;
+}
+
+.note-card-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem;
+}
+
+.notes-grid.list-layout .note-card-inner {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.note-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.25rem;
+}
+
+.shared-indicator {
+    color: var(--primary-color);
+    font-size: 0.85rem;
+}
+
+.note-owner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.owner-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.owner-name {
+    font-size: 0.85rem;
+    color: var(--theme-text-light);
+}
+
+.note-title {
+    font-size: 1.15rem;
+    margin: 0;
+    font-weight: 600;
+    color: var(--theme-text);
+    flex: 1;
+}
+
+.note-content {
+    color: var(--theme-text-light);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    flex: 1;
+    overflow: hidden;
+}
+
+.notes-grid.list-layout .note-content {
+    flex: 3;
+    margin-bottom: 0;
+}
+
+.note-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.notes-grid.list-layout .note-footer {
+    flex: 1;
+    justify-content: flex-end;
+}
+
+.note-metadata {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--theme-text-light);
+}
+
+.notes-grid.list-layout .note-metadata {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+}
+
+.note-date, .word-count {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.note-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.note-action {
+    padding: 0.5rem;
+    border-radius: 4px;
+    color: var(--theme-text-light);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.note-action:hover {
+    background-color: var(--theme-bg-light);
+    color: var(--theme-text);
+}
+
+.note-action.view:hover {
+    color: var(--primary-color);
+}
+
+.note-action.export:hover {
+    color: var(--success-color);
+}
+
+.action-label {
+    display: none;
+}
+
+.notes-grid.list-layout .action-label {
+    display: inline;
+}
+
+/* Empty state styling */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 1rem;
+    height: 100%;
+    background-color: var(--theme-bg);
+    border-radius: 12px;
+    box-shadow: var(--theme-shadow);
+}
+
+.empty-state-content {
+    max-width: 600px;
+}
+
+.empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--primary-color-light);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1.5rem;
+}
+
+.empty-state h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--theme-text);
+}
+
+.empty-state p {
+    color: var(--theme-text-light);
+    margin-bottom: 2rem;
+}
+
+.empty-actions {
+    margin-bottom: 3rem;
+}
+
+.empty-help {
+    background-color: var(--theme-bg-light);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--theme-border);
+    text-align: left;
+    width: 100%;
+}
+
+.empty-help h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    color: var(--theme-text);
+}
+
+.help-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.help-step {
+    display: flex;
+    gap: 1rem;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.step-content h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.95rem;
+    color: var(--theme-text);
+}
+
+.step-content p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--theme-text-light);
+}
+
+@media (max-width: 768px) {
+    .header-center h1 {
+        font-size: 1.25rem;
+    }
+    
+    .dashboard-header {
+        flex-wrap: wrap;
+    }
+    
+    .header-center {
+        order: -1;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+    
+    .shared-notes-toolbar {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .note-card {
+        min-height: 0;
+    }
+    
+    .notes-grid.list-layout .note-card-inner {
+        flex-direction: column;
+    }
+    
+    .notes-grid.list-layout .note-footer {
+        width: 100%;
+    }
+    
+    .note-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .notes-grid.list-layout .action-label {
+        display: none;
+    }
+    
+    .help-step {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
