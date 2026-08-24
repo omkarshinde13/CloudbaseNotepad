@@ -1,10 +1,15 @@
 import os
 import firebase_admin
+from dotenv import load_dotenv
 from firebase_admin import credentials, firestore, storage
 from datetime import datetime
 
 # Initialize Firebase using the service account file
-cred = credentials.Certificate('cloudbasenotepad-firebase-adminsdk-fbsvc-ed6adf97cf.json')
+load_dotenv()
+firebase_credentials = os.getenv("FIREBASE_CREDENTIALS")
+cred = credentials.Certificate(firebase_credentials)
+
+
 firebase_app = firebase_admin.initialize_app(cred, {
     'storageBucket': 'cloudbasenotepad.appspot.com'
 })
